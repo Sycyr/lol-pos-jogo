@@ -12,6 +12,13 @@ const timeline = JSON.parse(
   await readFile(`dados/${arquivos[0].replace(".json", "-timeline.json")}`, "utf-8")
 );
 
+
+function farmPorMinuto(partida: any, puuidProcurado: string) {
+  const participante = partida.info.participants.find((p: any) => p.puuid === puuidProcurado);
+  const farmPerMin = ((participante.totalMinionsKilled + participante.neutralMinionsKilled) / (partida.info.gameDuration / 60))
+  return farmPerMin
+}
+
 // ===== 2. Achar os jogadores =====
 const eu = partida.info.participants.find((p: any) => p.puuid === PUUID);
 
@@ -36,7 +43,7 @@ for (const p of meuTime) {
 // ===== 4. Métricas do detalhe =====
 console.log(`${eu.championName} (${eu.teamPosition}) - ${eu.win ? "vitória" : "derrota"}`);
 console.log("Duração:", `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, "0")}`);
-console.log("Farm/min:", ((eu.totalMinionsKilled + eu.neutralMinionsKilled) / minutos).toFixed(1));
+console.log("Farm/min:", (farmPorMinuto(partida, eu.puuid).toFixed(1)));
 console.log("Participação em abates:", (((eu.kills + eu.assists) / abatesTime) * 100).toFixed(0) + "%");
 console.log("Visão/min:", (eu.visionScore / minutos).toFixed(2));
 console.log("Dano a campeões/min:", (eu.totalDamageDealtToChampions / minutos).toFixed(0));
@@ -67,7 +74,7 @@ console.log("Mortes antes dos 14:", mortes.length);
 
 // ===== 6. Comparação com o oponente =====
 console.log(`Oponente de rota: ${oponente.riotIdGameName} (${oponente.championName})`);
-console.log("Farm/min do oponente:", ((oponente.totalMinionsKilled + oponente.neutralMinionsKilled) / minutos).toFixed(1));
+console.log("Farm/min do oponente:", (farmPorMinuto(partida, oponente.puuid).toFixed(1)));
 // MUDOU: usa q10op (o dele), e não q10 (o seu)
 console.log("Farm aos 10 do oponente:", farm10op);
 // NOVO: a diferença
@@ -77,7 +84,7 @@ console.log("Diferença de farm aos 10:", farm10 - farm10op);
 for (const p of partida.info.participants) {
         const kdaGeral = p.deaths === 0 ? "Perfeito" : ((p.kills + p.assists) / p.deaths).toFixed(2);
         console.log(`${p.championName}, ${p.teamPosition} - KDA: ${p.kills}/${p.deaths}/${p.assists} (${kdaGeral})`);
-        console.log("Farm/min:", ((p.totalMinionsKilled + p.neutralMinionsKilled) / minutos).toFixed(1));
+        console.log("Farm/min:", (farmPorMinuto(partida, p.puuid).toFixed(1)));
     }
 
 const abates = frames
@@ -89,5 +96,5 @@ const abates = frames
   );
 
 console.log("Abates antes dos 14:", abates.length);
+console.log(`Tropas aos 15 ${eu.championName}:`, q15[meuId].minionsKilled, `- Nível aos 10:`, q10.level);
 
-  

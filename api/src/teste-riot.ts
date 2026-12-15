@@ -1,3 +1,5 @@
+import { writeFile, mkdir } from "node:fs/promises";
+
 const key = process.env.RIOT_API_KEY;
 if (!key) throw new Error("RIOT_API_KEY não encontrada no .env");
 
@@ -27,3 +29,12 @@ const ids = await riot(
   `/lol/match/v5/matches/by-puuid/${conta.puuid}/ids?queue=420&count=5`
 );
 console.log("partidas:", ids);
+
+
+const partida = await riot(`/lol/match/v5/matches/${ids[0]}`);
+const timeline = await riot(`/lol/match/v5/matches/${ids[0]}/timeline`);
+
+await mkdir("dados", { recursive: true });
+await writeFile(`dados/${ids[0]}.json`, JSON.stringify(partida, null, 2));
+await writeFile(`dados/${ids[0]}-timeline.json`, JSON.stringify(timeline, null, 2));
+console.log("partida salva em dados/");
